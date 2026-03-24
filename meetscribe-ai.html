@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeetScribe AI — Meeting Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0f1e;
+    --ink-soft: #1c2340;
+    --ink-muted: #4a5578;
+    --ink-light: #8892b0;
+    --paper: #f8f9fc;
+    --white: #ffffff;
+    --accent: #2563eb;
+    --accent-soft: #3b82f6;
+    --accent-glow: rgba(37,99,235,0.15);
+    --accent-border: rgba(37,99,235,0.25);
+    --emerald: #059669;
+    --emerald-soft: #d1fae5;
+    --violet: #7c3aed;
+    --violet-soft: #ede9fe;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --rose: #e11d48;
+    --rose-soft: #ffe4e6;
+    --surface: #f1f5f9;
+    --surface-2: #e2e8f0;
+    --border: rgba(15,23,42,0.08);
+    --border-strong: rgba(15,23,42,0.15);
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow: 0 4px 16px rgba(0,0,0,0.06), 0 2px 6px rgba(0,0,0,0.04);
+    --shadow-lg: 0 20px 48px rgba(0,0,0,0.1), 0 8px 16px rgba(0,0,0,0.06);
+    --radius: 12px;
+    --radius-lg: 20px;
+    --radius-xl: 28px;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── PAGES ─────────────────────────────────────── */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ─── NAV ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 32px; height: 64px;
+    background: rgba(248,249,252,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--font-display); font-size: 18px; font-weight: 700;
+    color: var(--ink); cursor: pointer; text-decoration: none;
+  }
+  .logo-mark {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--violet) 100%);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 14px; font-weight: 800; font-family: var(--font-display);
+  }
+  .nav-links { display: flex; align-items: center; gap: 4px; }
+  .nav-link {
+    padding: 6px 14px; border-radius: 8px;
+    font-size: 14px; font-weight: 500; color: var(--ink-muted);
+    cursor: pointer; transition: all 0.15s; border: none; background: none;
+    text-decoration: none; display: inline-block;
+  }
+  .nav-link:hover { color: var(--ink); background: var(--surface); }
+  .nav-link.active { color: var(--accent); background: var(--accent-glow); }
+  .nav-cta {
+    display: flex; gap: 8px; align-items: center;
+  }
+  .btn { 
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 18px; border-radius: 9px; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; border: none; font-family: var(--font-body);
+    text-decoration: none; white-space: nowrap;
+  }
+  .btn-ghost { background: none; color: var(--ink-muted); border: 1px solid var(--border-strong); }
+  .btn-ghost:hover { background: var(--surface); color: var(--ink); }
+  .btn-primary { background: var(--accent); color: white; box-shadow: 0 2px 8px rgba(37,99,235,0.3); }
+  .btn-primary:hover { background: #1d4ed8; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(37,99,235,0.35); }
+  .btn-lg { padding: 12px 28px; font-size: 15px; border-radius: 11px; }
+  .btn-xl { padding: 14px 32px; font-size: 16px; border-radius: 12px; }
+  .btn-success { background: var(--emerald); color: white; box-shadow: 0 2px 8px rgba(5,150,105,0.25); }
+  .btn-success:hover { background: #047857; transform: translateY(-1px); }
+  .btn-violet { background: var(--violet); color: white; box-shadow: 0 2px 8px rgba(124,58,237,0.25); }
+  .btn-violet:hover { background: #6d28d9; transform: translateY(-1px); }
+
+  /* ─── LANDING ──────────────────────────────────────── */
+  .landing-hero {
+    padding: 96px 32px 80px;
+    text-align: center;
+    max-width: 900px; margin: 0 auto;
+    position: relative;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 14px; border-radius: 999px;
+    background: var(--accent-glow); border: 1px solid var(--accent-border);
+    font-size: 12px; font-weight: 600; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    margin-bottom: 28px;
+  }
+  .hero-badge span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+  .hero-title {
+    font-family: var(--font-display); font-size: clamp(36px,5vw,64px);
+    font-weight: 800; line-height: 1.08; letter-spacing: -0.03em;
+    color: var(--ink); margin-bottom: 24px;
+  }
+  .hero-title .highlight {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--violet) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .hero-sub {
+    font-size: 18px; color: var(--ink-muted); max-width: 560px; margin: 0 auto 40px;
+    line-height: 1.65; font-weight: 400;
+  }
+  .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 60px; }
+  .hero-social { font-size: 13px; color: var(--ink-light); }
+  .hero-social b { color: var(--ink-muted); }
+
+  .feature-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+    max-width: 1100px; margin: 0 auto 80px; padding: 0 32px;
+  }
+  @media(max-width:768px){ .feature-grid { grid-template-columns: 1fr; } }
+
+  .feature-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 28px 24px;
+    box-shadow: var(--shadow-sm); transition: all 0.25s;
+  }
+  .feature-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--accent-border); }
+  .feature-icon {
+    width: 44px; height: 44px; border-radius: 10px; margin-bottom: 16px;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .feature-card h3 { font-family: var(--font-display); font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .feature-card p { font-size: 14px; color: var(--ink-muted); line-height: 1.6; }
+
+  .section-label {
+    text-align: center; margin-bottom: 12px;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--accent);
+  }
+  .section-title {
+    text-align: center; font-family: var(--font-display); font-size: clamp(28px,3vw,40px);
+    font-weight: 800; letter-spacing: -0.025em; margin-bottom: 48px; color: var(--ink);
+  }
+  .section-title span { 
+    background: linear-gradient(135deg, var(--accent) 0%, var(--violet) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+
+  /* Steps */
+  .how-section { padding: 80px 32px; background: var(--white); }
+  .steps { display: flex; justify-content: center; gap: 0; flex-wrap: wrap; max-width: 900px; margin: 0 auto; }
+  .step { flex: 1; min-width: 180px; text-align: center; padding: 0 20px; position: relative; }
+  .step:not(:last-child)::after {
+    content: ''; position: absolute; top: 24px; right: -12px;
+    width: 24px; height: 2px; background: var(--accent-border);
+  }
+  .step-num {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--violet) 100%);
+    color: white; font-family: var(--font-display); font-size: 18px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;
+    box-shadow: 0 4px 16px rgba(37,99,235,0.3);
+  }
+  .step h4 { font-family: var(--font-display); font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .step p { font-size: 13px; color: var(--ink-muted); line-height: 1.5; }
+
+  /* ─── PRICING ─────────────────────────────────────── */
+  .pricing-section { padding: 80px 32px; }
+  .pricing-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; max-width: 1000px; margin: 0 auto; }
+  @media(max-width:768px){ .pricing-grid { grid-template-columns: 1fr; } }
+  .pricing-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: var(--radius-xl); padding: 36px 28px;
+    box-shadow: var(--shadow-sm); position: relative; transition: all 0.25s;
+  }
+  .pricing-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-4px); }
+  .pricing-card.featured {
+    border-color: var(--accent); background: linear-gradient(160deg, #eff6ff 0%, var(--white) 100%);
+    box-shadow: 0 8px 32px rgba(37,99,235,0.12);
+  }
+  .pricing-badge {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(135deg, var(--accent) 0%, var(--violet) 100%);
+    color: white; font-size: 11px; font-weight: 700; padding: 4px 14px; border-radius: 999px;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .pricing-plan { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-light); margin-bottom: 8px; }
+  .pricing-price { font-family: var(--font-display); font-size: 48px; font-weight: 800; color: var(--ink); line-height: 1; }
+  .pricing-price sup { font-size: 22px; vertical-align: super; line-height: 0; }
+  .pricing-period { font-size: 14px; color: var(--ink-muted); font-weight: 400; margin-bottom: 20px; }
+  .pricing-desc { font-size: 14px; color: var(--ink-muted); margin-bottom: 24px; line-height: 1.5; }
+  .pricing-divider { border: none; border-top: 1px solid var(--border); margin-bottom: 20px; }
+  .pricing-feature {
+    display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px;
+    font-size: 14px; color: var(--ink-soft);
+  }
+  .pricing-feature .chk { color: var(--emerald); font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+  .pricing-feature .x { color: var(--ink-light); font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+  .pricing-cta { margin-top: 24px; width: 100%; text-align: center; }
+
+  /* ─── DASHBOARD ────────────────────────────────────── */
+  .app-layout { display: flex; height: calc(100vh - 64px); }
+  .sidebar {
+    width: 240px; flex-shrink: 0;
+    background: var(--white); border-right: 1px solid var(--border);
+    padding: 24px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
+  }
+  .sidebar-section { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-light); padding: 12px 12px 6px; }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: 9px;
+    font-size: 14px; font-weight: 500; color: var(--ink-muted);
+    cursor: pointer; transition: all 0.15s; border: none; background: none; width: 100%; text-align: left;
+  }
+  .sidebar-item:hover { background: var(--surface); color: var(--ink); }
+  .sidebar-item.active { background: var(--accent-glow); color: var(--accent); font-weight: 600; }
+  .sidebar-item .icon { font-size: 16px; width: 20px; text-align: center; }
+  .sidebar-badge { margin-left: auto; background: var(--accent); color: white; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px; }
+
+  .main-content { flex: 1; overflow-y: auto; padding: 32px 36px; }
+  .main-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; }
+  .main-header h1 { font-family: var(--font-display); font-size: 24px; font-weight: 800; }
+  .main-header p { font-size: 14px; color: var(--ink-muted); margin-top: 2px; }
+
+  /* Plan badge */
+  .plan-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .plan-free { background: var(--surface); color: var(--ink-muted); }
+  .plan-pro { background: #dbeafe; color: var(--accent); }
+  .plan-business { background: var(--violet-soft); color: var(--violet); }
+
+  /* Stats row */
+  .stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 28px; }
+  @media(max-width:900px){ .stats-row { grid-template-columns: repeat(2,1fr); } }
+  .stat-card {
+    background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px 20px 16px; box-shadow: var(--shadow-sm);
+  }
+  .stat-label { font-size: 12px; font-weight: 600; color: var(--ink-light); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .stat-value { font-family: var(--font-display); font-size: 28px; font-weight: 800; color: var(--ink); }
+  .stat-sub { font-size: 12px; color: var(--ink-light); margin-top: 4px; }
+
+  /* Quick actions */
+  .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+  .action-card {
+    background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 24px; display: flex; align-items: center; gap: 16px;
+    cursor: pointer; transition: all 0.2s; box-shadow: var(--shadow-sm);
+  }
+  .action-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--accent-border); }
+  .action-card.primary { background: linear-gradient(135deg, var(--accent) 0%, var(--violet) 100%); border-color: transparent; color: white; }
+  .action-card.primary:hover { box-shadow: 0 8px 24px rgba(37,99,235,0.3); }
+  .action-icon { font-size: 28px; }
+  .action-text h3 { font-family: var(--font-display); font-size: 16px; font-weight: 700; margin-bottom: 3px; }
+  .action-text p { font-size: 13px; opacity: 0.75; }
+
+  /* Meetings list */
+  .meetings-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .meetings-header h2 { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+  .search-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 14px; border: 1px solid var(--border-strong); border-radius: 9px;
+    background: var(--white); font-size: 14px; color: var(--ink-muted); width: 220px;
+  }
+  .search-bar input { border: none; outline: none; background: none; flex: 1; font-family: var(--font-body); font-size: 14px; color: var(--ink); }
+
+  .meeting-row {
+    background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 20px; margin-bottom: 8px; display: flex; align-items: center; gap: 16px;
+    cursor: pointer; transition: all 0.15s; box-shadow: var(--shadow-sm);
+  }
+  .meeting-row:hover { border-color: var(--accent-border); background: #fafbff; }
+  .meeting-icon { font-size: 22px; }
+  .meeting-info { flex: 1; }
+  .meeting-info h4 { font-weight: 600; font-size: 15px; margin-bottom: 3px; color: var(--ink); }
+  .meeting-info p { font-size: 13px; color: var(--ink-muted); }
+  .meeting-meta { text-align: right; }
+  .meeting-date { font-size: 12px; color: var(--ink-light); font-family: var(--font-mono); }
+  .meeting-status { display: inline-block; margin-top: 4px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .status-done { background: var(--emerald-soft); color: var(--emerald); }
+  .status-processing { background: var(--amber-soft); color: var(--amber); }
+
+  /* ─── UPLOAD PAGE ─────────────────────────────────── */
+  .upload-area {
+    border: 2px dashed var(--border-strong); border-radius: var(--radius-xl);
+    padding: 60px 40px; text-align: center; cursor: pointer;
+    transition: all 0.25s; background: var(--white); margin-bottom: 24px;
+    position: relative; overflow: hidden;
+  }
+  .upload-area:hover, .upload-area.drag-over {
+    border-color: var(--accent); background: var(--accent-glow);
+  }
+  .upload-area .upload-icon { font-size: 48px; margin-bottom: 16px; }
+  .upload-area h3 { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .upload-area p { color: var(--ink-muted); font-size: 14px; }
+  .upload-formats { display: flex; gap: 8px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+  .format-tag {
+    padding: 4px 10px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border-strong);
+    font-size: 12px; font-weight: 600; color: var(--ink-muted); font-family: var(--font-mono);
+  }
+  #file-input { display: none; }
+
+  .divider-or {
+    display: flex; align-items: center; gap: 16px; margin: 24px 0; color: var(--ink-light); font-size: 13px; font-weight: 500;
+  }
+  .divider-or::before, .divider-or::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .record-section {
+    background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-xl);
+    padding: 32px; text-align: center;
+  }
+  .record-btn {
+    width: 80px; height: 80px; border-radius: 50%; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 30px;
+    background: linear-gradient(135deg, var(--rose) 0%, #f43f5e 100%);
+    box-shadow: 0 4px 20px rgba(225,29,72,0.35); transition: all 0.2s; margin: 0 auto 16px;
+  }
+  .record-btn:hover { transform: scale(1.05); box-shadow: 0 6px 28px rgba(225,29,72,0.45); }
+  .record-btn.recording { animation: recordPulse 1.5s infinite; }
+  @keyframes recordPulse { 0%,100%{box-shadow:0 4px 20px rgba(225,29,72,0.35)} 50%{box-shadow:0 4px 40px rgba(225,29,72,0.7),0 0 0 8px rgba(225,29,72,0.15)} }
+  .record-timer { font-family: var(--font-mono); font-size: 24px; font-weight: 500; color: var(--ink); margin-bottom: 8px; }
+  .record-hint { font-size: 13px; color: var(--ink-muted); }
+
+  /* Meeting Meta form */
+  .meta-form {
+    background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-xl);
+    padding: 28px; margin-bottom: 24px;
+  }
+  .meta-form h3 { font-family: var(--font-display); font-size: 16px; font-weight: 700; margin-bottom: 20px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 13px; font-weight: 600; color: var(--ink-muted); }
+  .form-group input, .form-group select, .form-group textarea {
+    padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: 9px;
+    font-size: 14px; font-family: var(--font-body); color: var(--ink); background: var(--white);
+    transition: border-color 0.15s; outline: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+
+  /* Processing animation */
+  .processing-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(10,15,30,0.85);
+    backdrop-filter: blur(8px); z-index: 200;
+    align-items: center; justify-content: center; flex-direction: column; text-align: center;
+  }
+  .processing-overlay.show { display: flex; }
+  .processing-card {
+    background: var(--white); border-radius: var(--radius-xl); padding: 48px 56px;
+    max-width: 480px; width: 90%;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.25);
+  }
+  .processing-spinner {
+    width: 72px; height: 72px; border-radius: 50%;
+    border: 4px solid var(--surface-2);
+    border-top-color: var(--accent); border-right-color: var(--violet);
+    animation: spin 1s linear infinite; margin: 0 auto 28px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .processing-title { font-family: var(--font-display); font-size: 24px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+  .processing-sub { font-size: 14px; color: var(--ink-muted); margin-bottom: 32px; }
+  .processing-steps { text-align: left; }
+  .proc-step {
+    display: flex; align-items: center; gap: 12px; padding: 10px 0;
+    font-size: 14px; font-weight: 500; color: var(--ink-light);
+    border-bottom: 1px solid var(--border); transition: all 0.3s;
+  }
+  .proc-step:last-child { border-bottom: none; }
+  .proc-step.done { color: var(--emerald); }
+  .proc-step.active { color: var(--accent); }
+  .proc-step .step-icon { font-size: 16px; width: 24px; text-align: center; }
+  .proc-step.active .step-icon { animation: bounce 0.6s infinite alternate; }
+  @keyframes bounce { to { transform: scale(1.3); } }
+
+  /* ─── REPORT PAGE ─────────────────────────────────── */
+  .report-toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 14px 20px; margin-bottom: 24px; box-shadow: var(--shadow-sm);
+    flex-wrap: wrap; gap: 12px;
+  }
+  .report-toolbar-left h2 { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+  .report-toolbar-left p { font-size: 13px; color: var(--ink-muted); }
+  .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .report-doc {
+    background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-xl);
+    padding: 48px; box-shadow: var(--shadow); max-width: 900px; margin: 0 auto;
+  }
+
+  .report-header { text-align: center; padding-bottom: 32px; border-bottom: 2px solid var(--border); margin-bottom: 36px; }
+  .report-org { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-light); margin-bottom: 12px; }
+  .report-title-doc { font-family: var(--font-display); font-size: 28px; font-weight: 800; color: var(--ink); margin-bottom: 16px; }
+  .report-meta-grid { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; margin-top: 16px; }
+  .report-meta-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-muted); }
+  .report-meta-item strong { color: var(--ink-soft); font-weight: 600; }
+  .confidential {
+    display: inline-block; margin-top: 16px;
+    padding: 4px 14px; border-radius: 999px;
+    background: var(--rose-soft); color: var(--rose); font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+
+  .report-section { margin-bottom: 32px; }
+  .section-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; border-radius: 9px;
+    background: var(--surface); margin-bottom: 14px;
+  }
+  .section-header .section-num {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--violet) 100%);
+    color: white; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+  }
+  .section-header h3 {
+    font-family: var(--font-display); font-size: 14px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft);
+  }
+  .section-content { padding: 0 14px; }
+  .section-content p { font-size: 14.5px; color: var(--ink-soft); line-height: 1.75; margin-bottom: 8px; }
+
+  .discussion-item { margin-bottom: 16px; padding: 14px 16px; background: var(--surface); border-radius: 9px; border-left: 3px solid var(--accent); }
+  .discussion-item h4 { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
+  .discussion-item p { font-size: 14px; color: var(--ink-muted); line-height: 1.6; }
+
+  .decisions-list { display: flex; flex-direction: column; gap: 8px; }
+  .decision-item {
+    display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px;
+    background: var(--emerald-soft); border-radius: 9px; border: 1px solid rgba(5,150,105,0.15);
+  }
+  .decision-item .di-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .decision-item p { font-size: 14px; color: #065f46; line-height: 1.6; }
+
+  .action-items-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .action-items-table th {
+    padding: 10px 14px; text-align: left; font-size: 12px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-light);
+    border-bottom: 2px solid var(--border);
+  }
+  .action-items-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--ink-soft); vertical-align: top; }
+  .action-items-table tr:last-child td { border-bottom: none; }
+  .action-items-table tr:hover td { background: var(--surface); }
+  .priority-tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .priority-high { background: var(--rose-soft); color: var(--rose); }
+  .priority-med { background: var(--amber-soft); color: var(--amber); }
+  .priority-low { background: var(--emerald-soft); color: var(--emerald); }
+
+  .risks-list { display: flex; flex-direction: column; gap: 8px; }
+  .risk-item {
+    display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px;
+    background: var(--amber-soft); border-radius: 9px; border: 1px solid rgba(217,119,6,0.2);
+  }
+  .risk-item p { font-size: 14px; color: #78350f; line-height: 1.6; }
+
+  .next-steps-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .next-steps-list li {
+    display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px;
+    background: var(--violet-soft); border-radius: 9px; font-size: 14px; color: #4c1d95; line-height: 1.6;
+  }
+
+  .report-footer { margin-top: 40px; padding-top: 24px; border-top: 2px solid var(--border); text-align: center; }
+  .report-footer p { font-size: 12px; color: var(--ink-light); line-height: 1.7; }
+  .report-footer .generated-by { font-size: 12px; color: var(--ink-light); margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+  /* Participants */
+  .participants-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .participant-chip {
+    display: flex; align-items: center; gap: 8px; padding: 7px 14px;
+    background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px;
+    font-size: 13px; font-weight: 500; color: var(--ink-soft);
+  }
+  .participant-avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--violet) 100%);
+    color: white; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+  }
+
+  /* ─── EMAIL COMPOSER ────────────────────────────────── */
+  .email-section {
+    background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-xl);
+    padding: 32px; margin-top: 24px;
+  }
+  .email-header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .email-header-row h3 { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+  .plan-lock { display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9px; background: var(--violet-soft); color: var(--violet); font-size: 13px; font-weight: 600; }
+  .email-field { margin-bottom: 16px; }
+  .email-field label { display: block; font-size: 13px; font-weight: 600; color: var(--ink-muted); margin-bottom: 6px; }
+  .email-field input, .email-field textarea {
+    width: 100%; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: 9px;
+    font-family: var(--font-body); font-size: 14px; color: var(--ink); outline: none;
+  }
+  .email-field input:focus, .email-field textarea:focus { border-color: var(--violet); box-shadow: 0 0 0 3px var(--violet-soft); }
+  .email-field textarea { resize: vertical; min-height: 120px; }
+
+  /* ─── TOASTS ─────────────────────────────────────────── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 999;
+    background: var(--ink); color: white; padding: 12px 20px; border-radius: 10px;
+    font-size: 14px; font-weight: 500; box-shadow: var(--shadow-lg);
+    transform: translateY(80px); opacity: 0; transition: all 0.3s; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* Usage bar */
+  .usage-bar-wrap { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); }
+  .usage-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--ink-muted); margin-bottom: 6px; }
+  .usage-track { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .usage-fill { height: 100%; background: linear-gradient(90deg, var(--accent) 0%, var(--violet) 100%); border-radius: 999px; transition: width 0.6s; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface-2); border-radius: 999px; }
+
+  /* Upload preview */
+  .file-preview {
+    display: none; align-items: center; gap: 14px;
+    background: var(--white); border: 1px solid var(--accent-border); border-radius: var(--radius);
+    padding: 14px 18px; margin-bottom: 16px;
+  }
+  .file-preview.show { display: flex; }
+  .file-preview .fp-icon { font-size: 28px; }
+  .file-preview .fp-info { flex: 1; }
+  .file-preview .fp-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .file-preview .fp-size { font-size: 12px; color: var(--ink-muted); }
+  .file-preview .fp-remove { cursor: pointer; font-size: 18px; color: var(--ink-light); transition: color 0.15s; }
+  .file-preview .fp-remove:hover { color: var(--rose); }
+
+  /* Waveform */
+  .waveform { display: flex; align-items: center; gap: 3px; height: 40px; justify-content: center; }
+  .wave-bar {
+    width: 4px; background: var(--accent); border-radius: 2px; opacity: 0.5;
+    animation: wave 1s ease-in-out infinite;
+  }
+  .wave-bar:nth-child(2n) { animation-delay: 0.15s; }
+  .wave-bar:nth-child(3n) { animation-delay: 0.3s; }
+  .wave-bar:nth-child(4n) { animation-delay: 0.45s; }
+  @keyframes wave { 0%,100%{height:4px;opacity:0.4} 50%{height:28px;opacity:1} }
+
+  /* copy btn feedback */
+  .copied { background: var(--emerald) !important; }
+
+  /* highlight */
+  .highlight-chip { display: inline-block; padding: 1px 8px; border-radius: 4px; background: #fef9c3; color: #854d0e; font-size: 13px; font-weight: 600; margin: 0 2px; }
+</style>
+</head>
+<body>
+
+<!-- ─── NAV ──────────────────────────────────────────── -->
+<nav>
+  <div class="nav-logo" onclick="showPage('landing')">
+    <div class="logo-mark">M</div>
+    MeetScribe <span style="color:var(--accent)">AI</span>
+  </div>
+  <div class="nav-links" id="nav-links">
+    <button class="nav-link" onclick="showPage('landing')">Home</button>
+    <button class="nav-link" onclick="showPage('pricing')">Pricing</button>
+    <button class="nav-link" onclick="showPage('dashboard')">Dashboard</button>
+  </div>
+  <div class="nav-cta" id="nav-cta">
+    <button class="btn btn-ghost" onclick="showPage('dashboard')">Sign In</button>
+    <button class="btn btn-primary" onclick="showPage('dashboard')">Get Started Free</button>
+  </div>
+</nav>
+
+<!-- ─── LANDING ──────────────────────────────────────── -->
+<div class="page active" id="page-landing">
+
+  <div class="landing-hero">
+    <div class="hero-badge"><span></span> AI-Powered Meeting Intelligence</div>
+    <h1 class="hero-title">
+      Turn Any Meeting Into<br>
+      <span class="highlight">Boardroom-Ready Minutes</span>
+    </h1>
+    <p class="hero-sub">Upload your recording. In under 60 seconds, MeetScribe AI produces formal, structured Minutes of Meeting that would take your assistant hours to write.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary btn-xl" onclick="showPage('dashboard')">
+        ▶ Try Free — No Card Needed
+      </button>
+      <button class="btn btn-ghost btn-xl" onclick="showPage('pricing')">View Pricing</button>
+    </div>
+    <div class="hero-social">Trusted by <b>2,400+</b> teams at <b>Fortune 500</b> companies</div>
+  </div>
+
+  <div class="how-section">
+    <div class="section-label">How it works</div>
+    <div class="section-title">From Audio to <span>Executive MoM</span> in 3 Steps</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h4>Upload or Record</h4>
+        <p>Drop your MP3, WAV, or M4A file, or record directly in your browser.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h4>AI Processes</h4>
+        <p>Whisper-powered transcription + Claude AI summarisation and structure.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h4>Get Polished MoM</h4>
+        <p>Receive a formal, section-by-section Minutes document ready to share.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <h4>Export & Share</h4>
+        <p>Copy, download PDF, or email directly to all participants.</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding:80px 32px 40px;">
+    <div class="section-label">Core Features</div>
+    <div class="section-title">Everything a Corporate Team Needs</div>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#eff6ff">🎙️</div>
+        <h3>High-Accuracy Transcription</h3>
+        <p>Powered by Whisper AI with speaker diarization. Identifies Speaker 1, 2, 3 and labels each contribution.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#f5f3ff">🧠</div>
+        <h3>Intelligent Summarisation</h3>
+        <p>LLM-powered engine removes filler words, condenses discussions, and extracts key decisions automatically.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#f0fdf4">📋</div>
+        <h3>Structured MoM Output</h3>
+        <p>10-section formal document: Objective, Decisions, Action Items with owners, Risks, and Next Steps.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#fff7ed">📤</div>
+        <h3>Instant PDF Export</h3>
+        <p>Corporate-grade PDF with your company branding. Print-ready and investor-presentable.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#fdf2f8">📧</div>
+        <h3>Email Distribution</h3>
+        <p>Business plan users can auto-generate a formal email with MoM attached and send to all participants.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:#fff1f2">🔒</div>
+        <h3>Secure & Private</h3>
+        <p>End-to-end encryption. Your meeting data is never used for model training. SOC 2 compliant infrastructure.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA Banner -->
+  <div style="padding:0 32px 80px;">
+    <div style="max-width:800px;margin:0 auto;background:linear-gradient(135deg,var(--accent) 0%,var(--violet) 100%);border-radius:var(--radius-xl);padding:56px 48px;text-align:center;box-shadow:0 16px 48px rgba(37,99,235,0.25);">
+      <h2 style="font-family:var(--font-display);font-size:32px;font-weight:800;color:white;margin-bottom:12px;">Ready to revolutionise your meetings?</h2>
+      <p style="color:rgba(255,255,255,0.8);font-size:16px;margin-bottom:32px;">Start free. No credit card. 10 meetings per month on us.</p>
+      <button class="btn btn-xl" onclick="showPage('dashboard')" style="background:white;color:var(--accent);font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,0.15);">Start for Free →</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ─── PRICING ───────────────────────────────────────── -->
+<div class="page" id="page-pricing">
+  <div class="pricing-section">
+    <div class="section-label">Pricing</div>
+    <div class="section-title">Simple, Transparent <span>Pricing</span></div>
+    <div class="pricing-grid">
+
+      <!-- Free -->
+      <div class="pricing-card">
+        <div class="pricing-plan">🟢 Free</div>
+        <div class="pricing-price"><sup>$</sup>0</div>
+        <div class="pricing-period">per month, forever</div>
+        <div class="pricing-desc">Perfect for individuals and small teams exploring AI-powered meeting minutes.</div>
+        <hr class="pricing-divider">
+        <div class="pricing-feature"><span class="chk">✓</span> 10 meetings per month</div>
+        <div class="pricing-feature"><span class="chk">✓</span> Full transcription (Whisper AI)</div>
+        <div class="pricing-feature"><span class="chk">✓</span> Basic AI summarisation</div>
+        <div class="pricing-feature"><span class="chk">✓</span> Standard MoM structure</div>
+        <div class="pricing-feature"><span class="chk">✓</span> Copy to clipboard</div>
+        <div class="pricing-feature"><span class="x">✗</span> <span style="color:var(--ink-light)">PDF export</span></div>
+        <div class="pricing-feature"><span class="x">✗</span> <span style="color:var(--ink-light)">Email distribution</span></div>
+        <div class="pricing-feature"><span class="x">✗</span> <span style="color:var(--ink-light)">Priority processing</span></div>
+        <div class="pricing-cta">
+          <button class="btn btn-ghost btn-lg" style="width:100%" onclick="activatePlan('free')">Current Plan</button>
+        </div>
+      </div>
+
+      <!-- Pro -->
+      <div class="pricing-card featured">
+        <div class="pricing-badge">Most Popular</div>
+        <div class="pricing-plan">🔵 Pro</div>
+        <div class="pricing-price"><sup>$</sup>19</div>
+        <div class="pricing-period">per month, billed monthly</div>
+        <div class="pricing-desc">For professionals and growing teams who need unlimited, high-quality MoM generation.</div>
+        <hr class="pricing-divider">
+        <div class="pricing-feature"><span class="chk">✓</span> <b>Unlimited</b> meetings</div>
+        <div class="pricing-feature"><span class="chk">✓</span> Advanced AI summarisation</div>
+        <div class="pricing-feature"><span class="chk">✓</span> Premium MoM formatting</div>
+        <div class="pricing-feature"><span class="chk">✓</span> <b>PDF export</b> (branded)</div>
+        <div class="pricing-feature"><span class="chk">✓</span> Priority AI processing</div>
+        <div class="pricing-feature"><span class="chk">✓</span> Speaker identification</div>
+        <div class="pricing-feature"><span class="x">✗</span> <span style="color:var(--ink-light)">Email distribution</span></div>
+        <div class="pricing-feature"><span class="x">✗</span> <span style="color:var(--ink-light)">Auto email generation</span></div>
+        <div class="pricing-cta">
+          <button class="btn btn-primary btn-lg" style="width:100%" onclick="activatePlan('pro')">Upgrade to Pro →</button>
+        </div>
+      </div>
+
+      <!-- Business -->
+      <div class="pricing-card">
+        <div class="pricing-plan">🟣 Business</div>
+        <div class="pricing-price"><sup>$</sup>39</div>
+        <div class="pricing-period">per month, billed monthly</div>
+        <div class="pricing-desc">For enterprises needing full automation from recording to email distribution.</div>
+        <hr class="pricing-divider">
+        <div class="pricing-feature"><span class="chk">✓</span> Everything in Pro</div>
+        <div class="pricing-feature"><span class="chk">✓</span> <b>Email distribution</b></div>
+        <div class="pricing-feature"><span class="chk">✓</span> Auto email subject + body</div>
+        <div class="pricing-feature"><span class="chk">✓</span> Attach MoM PDF to email</div>
+        <div class="pricing-feature"><span class="chk">✓</span> SMTP / API integration</div>
+        <div class="pricing-feature"><span class="chk">✓</span> Dedicated account manager</div>
+        <div class="pricing-feature"><span class="chk">✓</span> Team workspace (5 seats)</div>
+        <div class="pricing-feature"><span class="chk">✓</span> SSO + SAML</div>
+        <div class="pricing-cta">
+          <button class="btn btn-violet btn-lg" style="width:100%" onclick="activatePlan('business')">Upgrade to Business →</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ─── DASHBOARD ─────────────────────────────────────── -->
+<div class="page" id="page-dashboard">
+  <div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <button class="sidebar-item active" onclick="showPage('dashboard')">
+        <span class="icon">📊</span> Dashboard
+      </button>
+      <button class="sidebar-item" onclick="showPage('upload')">
+        <span class="icon">➕</span> New Meeting
+      </button>
+      <button class="sidebar-item" onclick="showSampleReport()">
+        <span class="icon">📄</span> My Meetings
+        <span class="sidebar-badge" id="meeting-count-badge">3</span>
+      </button>
+      <button class="sidebar-item" onclick="showPage('pricing')">
+        <span class="icon">💎</span> Upgrade
+      </button>
+      <div class="sidebar-section">Account</div>
+      <button class="sidebar-item">
+        <span class="icon">⚙️</span> Settings
+      </button>
+      <button class="sidebar-item" onclick="showPage('landing')">
+        <span class="icon">🚪</span> Sign Out
+      </button>
+
+      <div class="usage-bar-wrap">
+        <div class="usage-label">
+          <span>Monthly Usage</span>
+          <span id="usage-text">3 / 10</span>
+        </div>
+        <div class="usage-track">
+          <div class="usage-fill" id="usage-fill" style="width:30%"></div>
+        </div>
+        <div style="margin-top:8px">
+          <span class="plan-badge plan-free" id="current-plan-badge">🟢 Free Plan</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content">
+      <div class="main-header">
+        <div>
+          <h1>Good morning, Alex 👋</h1>
+          <p>Here's an overview of your meeting activity.</p>
+        </div>
+        <button class="btn btn-primary" onclick="showPage('upload')">+ New Meeting</button>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Total Meetings</div>
+          <div class="stat-value">3</div>
+          <div class="stat-sub">This month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Hours Saved</div>
+          <div class="stat-value">4.5h</div>
+          <div class="stat-sub">Estimated</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Action Items</div>
+          <div class="stat-value">12</div>
+          <div class="stat-sub">Across all MoMs</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Plan Limit</div>
+          <div class="stat-value">7</div>
+          <div class="stat-sub">Meetings remaining</div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <div class="action-card primary" onclick="showPage('upload')">
+          <div class="action-icon">🎙️</div>
+          <div class="action-text">
+            <h3>Record Meeting</h3>
+            <p>Start live recording now</p>
+          </div>
+        </div>
+        <div class="action-card" onclick="showPage('upload')">
+          <div class="action-icon">📁</div>
+          <div class="action-text" style="color:var(--ink)">
+            <h3>Upload Recording</h3>
+            <p>MP3, WAV, M4A — up to 2GB</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meetings List -->
+      <div class="meetings-header">
+        <h2>Recent Meetings</h2>
+        <div class="search-bar">
+          <span>🔍</span>
+          <input type="text" placeholder="Search meetings…" oninput="filterMeetings(this.value)">
+        </div>
+      </div>
+
+      <div id="meetings-list">
+        <div class="meeting-row" onclick="showSampleReport()">
+          <div class="meeting-icon">🏢</div>
+          <div class="meeting-info">
+            <h4>Q3 Product Roadmap Review</h4>
+            <p>Product · Engineering · Design • 45 min • 6 participants</p>
+          </div>
+          <div class="meeting-meta">
+            <div class="meeting-date">2026-03-22</div>
+            <span class="meeting-status status-done">Completed</span>
+          </div>
+        </div>
+        <div class="meeting-row" onclick="showSampleReport()">
+          <div class="meeting-icon">📈</div>
+          <div class="meeting-info">
+            <h4>Investor Relations — Series B Update</h4>
+            <p>Executive · Finance • 32 min • 4 participants</p>
+          </div>
+          <div class="meeting-meta">
+            <div class="meeting-date">2026-03-19</div>
+            <span class="meeting-status status-done">Completed</span>
+          </div>
+        </div>
+        <div class="meeting-row">
+          <div class="meeting-icon">🤝</div>
+          <div class="meeting-info">
+            <h4>Client Onboarding — Apex Corp</h4>
+            <p>Sales · Customer Success • 28 min • 5 participants</p>
+          </div>
+          <div class="meeting-meta">
+            <div class="meeting-date">2026-03-17</div>
+            <span class="meeting-status status-processing">Processing</span>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ─── UPLOAD PAGE ────────────────────────────────────── -->
+<div class="page" id="page-upload">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <button class="sidebar-item" onclick="showPage('dashboard')"><span class="icon">📊</span> Dashboard</button>
+      <button class="sidebar-item active"><span class="icon">➕</span> New Meeting</button>
+      <button class="sidebar-item" onclick="showSampleReport()"><span class="icon">📄</span> My Meetings</button>
+      <button class="sidebar-item" onclick="showPage('pricing')"><span class="icon">💎</span> Upgrade</button>
+      <div class="usage-bar-wrap">
+        <div class="usage-label"><span>Monthly Usage</span><span id="usage-text-2">3 / 10</span></div>
+        <div class="usage-track"><div class="usage-fill" style="width:30%"></div></div>
+        <span class="plan-badge plan-free" style="margin-top:8px;display:inline-block" id="plan-badge-upload">🟢 Free Plan</span>
+      </div>
+    </aside>
+    <main class="main-content">
+      <div class="main-header">
+        <div><h1>New Meeting</h1><p>Upload a recording or record directly in the browser.</p></div>
+      </div>
+
+      <!-- Meeting Meta -->
+      <div class="meta-form">
+        <h3>📋 Meeting Details</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Meeting Title *</label>
+            <input type="text" id="meeting-title-input" placeholder="e.g. Q3 Strategy Review">
+          </div>
+          <div class="form-group">
+            <label>Date & Time</label>
+            <input type="datetime-local" id="meeting-dt-input">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Participants (comma-separated)</label>
+            <input type="text" id="meeting-participants-input" placeholder="Alice Johnson, Bob Smith, Carol Lee">
+          </div>
+          <div class="form-group">
+            <label>Meeting Objective</label>
+            <input type="text" id="meeting-objective-input" placeholder="e.g. Review product roadmap and align priorities">
+          </div>
+        </div>
+      </div>
+
+      <!-- Upload Area -->
+      <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFile(event)">
+        <div class="upload-icon">☁️</div>
+        <h3>Drop your audio file here</h3>
+        <p>or click to browse and select a file</p>
+        <div class="upload-formats">
+          <span class="format-tag">MP3</span>
+          <span class="format-tag">WAV</span>
+          <span class="format-tag">M4A</span>
+          <span class="format-tag">OGG</span>
+          <span class="format-tag">FLAC</span>
+        </div>
+      </div>
+      <input type="file" id="file-input" accept=".mp3,.wav,.m4a,.ogg,.flac" onchange="fileSelected(event)">
+
+      <div class="file-preview" id="file-preview">
+        <div class="fp-icon">🎵</div>
+        <div class="fp-info">
+          <div class="fp-name" id="fp-name">meeting_audio.mp3</div>
+          <div class="fp-size" id="fp-size">4.2 MB · MP3</div>
+        </div>
+        <div class="fp-remove" onclick="removeFile()">✕</div>
+      </div>
+
+      <div class="divider-or">— OR RECORD LIVE —</div>
+
+      <div class="record-section">
+        <button class="record-btn" id="record-btn" onclick="toggleRecord()">🎙️</button>
+        <div class="record-timer" id="record-timer">00:00</div>
+        <div class="record-hint" id="record-hint">Click to start recording</div>
+        <div class="waveform" id="waveform" style="display:none;margin-top:12px">
+          <div class="wave-bar" style="height:8px"></div><div class="wave-bar" style="height:16px"></div>
+          <div class="wave-bar" style="height:24px"></div><div class="wave-bar" style="height:12px"></div>
+          <div class="wave-bar" style="height:20px"></div><div class="wave-bar" style="height:8px"></div>
+          <div class="wave-bar" style="height:28px"></div><div class="wave-bar" style="height:14px"></div>
+          <div class="wave-bar" style="height:10px"></div><div class="wave-bar" style="height:22px"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:24px;display:flex;gap:12px;justify-content:flex-end">
+        <button class="btn btn-ghost btn-lg" onclick="showPage('dashboard')">Cancel</button>
+        <button class="btn btn-primary btn-lg" onclick="startProcessing()">🚀 Generate MoM</button>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ─── REPORT PAGE ───────────────────────────────────── -->
+<div class="page" id="page-report">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <button class="sidebar-item" onclick="showPage('dashboard')"><span class="icon">📊</span> Dashboard</button>
+      <button class="sidebar-item" onclick="showPage('upload')"><span class="icon">➕</span> New Meeting</button>
+      <button class="sidebar-item active"><span class="icon">📄</span> My Meetings</button>
+      <button class="sidebar-item" onclick="showPage('pricing')"><span class="icon">💎</span> Upgrade</button>
+      <div class="usage-bar-wrap">
+        <div class="usage-label"><span>Monthly Usage</span><span>4 / 10</span></div>
+        <div class="usage-track"><div class="usage-fill" style="width:40%"></div></div>
+        <span class="plan-badge plan-free" style="margin-top:8px;display:inline-block">🟢 Free Plan</span>
+      </div>
+    </aside>
+    <main class="main-content" id="report-main">
+
+      <div class="report-toolbar">
+        <div class="report-toolbar-left">
+          <h2 id="report-toolbar-title">Q3 Product Roadmap Review</h2>
+          <p id="report-toolbar-meta">Generated on 22 March 2026 · 45 min · 6 participants</p>
+        </div>
+        <div class="toolbar-actions">
+          <button class="btn btn-ghost" onclick="copyReport()">📋 Copy</button>
+          <button class="btn btn-ghost" id="pdf-btn" onclick="downloadPDF()">⬇ PDF</button>
+          <button class="btn btn-success" onclick="scrollToEmail()">📧 Email</button>
+        </div>
+      </div>
+
+      <!-- THE MoM DOCUMENT -->
+      <div class="report-doc" id="report-doc">
+
+        <div class="report-header">
+          <div class="report-org">ACME CORPORATION — INTERNAL</div>
+          <div class="report-title-doc" id="doc-title">MINUTES OF MEETING<br><span style="font-size:20px;font-weight:600;color:var(--ink-muted)" id="doc-meeting-title">Q3 Product Roadmap Review</span></div>
+          <div class="report-meta-grid">
+            <div class="report-meta-item">📅 <strong id="doc-date">22 March 2026, 10:00 AM EST</strong></div>
+            <div class="report-meta-item">📍 <strong>Virtual — Zoom</strong></div>
+            <div class="report-meta-item">⏱ <strong>Duration: 45 minutes</strong></div>
+            <div class="report-meta-item">📝 <strong>Prepared by: MeetScribe AI</strong></div>
+          </div>
+          <span class="confidential">🔒 Confidential — Internal Use Only</span>
+        </div>
+
+        <!-- 1. Meeting Objective -->
+        <div class="report-section">
+          <div class="section-header">
+            <div class="section-num">1</div>
+            <h3>Meeting Objective</h3>
+          </div>
+          <div class="section-content">
+            <p id="doc-objective">The purpose of this meeting was to conduct a comprehensive review of the Q3 product roadmap, align engineering and design priorities with strategic business objectives, and determine resource allocation for the upcoming development sprint cycles through Q3 2026.</p>
+          </div>
+        </div>
+
+        <!-- 2. Participants -->
+        <div class="report-section">
+          <div class="section-header">
+            <div class="section-num">2</div>
+            <h3>Attendees</h3>
+          </div>
+          <div class="section-content">
+            <div class="participants-list" id="doc-participants">
+              <div class="participant-chip"><div class="participant-avatar">AJ</div> Alice Johnson — VP Product</div>
+              <div class="participant-chip"><div class="participant-avatar">BS</div> Bob Smith — CTO</div>
+              <div class="participant-chip"><div class="participant-avatar">CL</div> Carol Lee — Engineering Lead</div>
+              <div class="participant-chip"><div class="participant-avatar">DM</div> David Mills — Design Director</div>
+              <div class="participant-chip"><div class="participant-avatar">EP</div> Emily Park — Scrum Master</div>
+              <div class="participant-chip"><div class="participant-avatar">FW</div> Frank Wong — Product Manager</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Key Discussion Points -->
+        <div class="report-section">
+          <div class="section-header">
+            <div class="section-num">3</div>
+            <h3>Key Discussion Points</h3>
+          </div>
+          <div class="section-content">
+            <div class="discussion-item">
+              <h4>1. Feature Prioritisation Framework</h4>
+              <p>The team reviewed the current backlog of 34 feature requests. A RICE scoring model was proposed to objectively rank items based on Reach, Impact, Confidence, and Effort. Alice Johnson presented preliminary scores for the top 10 features, with the mobile push notification system and API rate limiting receiving the highest composite scores.</p>
+            </div>
+            <div class="discussion-item">
+              <h4>2. Engineering Capacity Planning</h4>
+              <p>Bob Smith outlined current engineering headcount at 12 FTEs with two open senior engineer positions anticipated to be filled by mid-April. The team discussed the implications of a potential 6-week delivery delay on the analytics dashboard module should recruitment targets not be met.</p>
+            </div>
+            <div class="discussion-item">
+              <h4>3. Design System Migration</h4>
+              <p>David Mills presented the proposed migration from the legacy component library to the new Figma-based design system. Estimated migration effort is 3 sprints. Concerns were raised regarding backward compatibility with existing customer-facing interfaces currently in production.</p>
+            </div>
+            <div class="discussion-item">
+              <h4>4. Q3 Revenue Impact Assessment</h4>
+              <p>Frank Wong presented a revenue impact analysis indicating that the delayed launch of the premium tier feature set could result in an estimated $180K shortfall in Q3 ARR targets. The team evaluated accelerated delivery options including contractor augmentation.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Decisions Made -->
+        <div class="report-section">
+          <div class="section-header">
+            <div class="section-num">4</div>
+            <h3>Decisions Made</h3>
+          </div>
+          <div class="section-content">
+            <div class="decisions-list">
+              <div class="decision-item"><span class="di-icon">✅</span><p><strong>Decision 1:</strong> The RICE framework will be adopted as the official product prioritisation methodology effective immediately. Alice Johnson is empowered to finalise the Q3 backlog ranking by 28 March 2026.</p></div>
+              <div class="decision-item"><span class="di-icon">✅</span><p><strong>Decision 2:</strong> The analytics dashboard delivery timeline will be extended by two weeks to 14 June 2026 to accommodate current engineering capacity constraints.</p></div>
+              <div class="decision-item"><span class="di-icon">✅</span><p><strong>Decision 3:</strong> Design system migration will proceed as a parallel workstream and is not to block primary feature delivery in Q3.</p></div>
+              <div class="decision-item"><span class="di-icon">✅</span><p><strong>Decision 4:</strong> A budget allocation of $45,000 has been approved for contractor augmentation to mitigate the premium tier delivery risk.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Action Items -->
+        <div class="report-section">
+          <div class="section-header">
+            <div class="section-num">5</div>
+            <h3>Action Items</h3>
+          </div>
+          <div class="section-content">
+            <table class="action-items-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Action Item</th>
+                  <th>Owner</th>
+                  <th>Deadline</th>
+                  <th>Priority</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>AI-01</strong></td><td>Finalise Q3 backlog RICE scores and circulate to stakeholders for approval</td><td>Alice Johnson</td><td>28 Mar 2026</td><td><span class="priority-tag priority-high">High</span></td></tr>
+                <tr><td><strong>AI-02</strong></td><td>Initiate contractor recruitment via preferred vendor list and share shortlist</td><td>Bob Smith</td><td>01 Apr 2026</td><td><span class="priority-tag priority-high">High</span></td></tr>
+                <tr><td><strong>AI-03</strong></td><td>Prepare detailed design system migration plan including rollback strategy</td><td>David Mills</td><td>05 Apr 2026</td><td><span class="priority-tag priority-med">Medium</span></td></tr>
+                <tr><td><strong>AI-04</strong></td><td>Update sprint planning board to reflect revised analytics dashboard timeline</td><td>Emily Park</td><td>25 Mar 2026</td><td><span class="priority-tag priority-high">High</span></td></tr>
+                <tr><td><strong>AI-05</strong></td><td>Produce revised Q3 ARR forecast incorporating timeline adjustments</td><td>Frank Wong</td><td>29 Mar 2026</td><td><span class="priority-tag priority-med">Medium</span></td></tr>
+                <tr><td><strong>AI-06</strong></td><td>Schedule backward compatibility review session with engineering and design teams</td><td>Carol Lee</td><td>04 Apr 2026</td><td><span class="priority-tag priority-low">Low</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 6. Risks & Concerns -->
+        <div class="report-section">
+          <div class="section-header">
+            <div class="section-num">6</div>
+            <h3>Risks &amp; Concerns</h3>
+          </div>
+          <div class="section-content">
+            <div class="risks-list">
+              <div class="risk-item"><span style="font-size:16px">⚠️</span><p><strong>Risk 1 — Engineering Capacity:</strong> Failure to recruit two senior engineers by mid-April may necessitate further scope reduction in Q3, with direct impact on premium tier delivery and associated revenue targets.</p></div>
+              <div class="risk-item"><span style="font-size:16px">⚠️</span><p><strong>Risk 2 — Design System Compatibility:</strong> Legacy interface breakages during design system migration could generate significant customer support overhead and damage NPS scores in Q3.</p></div>
+              <div class="risk-item"><span style="font-size:16px">⚠️</span><p><strong>Risk 3 — Contractor Integration:</strong> Onboarding external contractors introduces knowledge transfer overhead and potential IP exposure. Legal review of contractor agreements is recommended prior to engagement.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. Next Steps -->
+        <div class="report-section">
+          <div class="section-header">
+            <div class="section-num">7</div>
+            <h3>Next Steps</h3>
+          </div>
+          <div class="section-content">
+            <ul class="next-steps-list">
+              <li><span>→</span> All action item owners to confirm receipt and acceptance of assigned tasks by end of day 24 March 2026.</li>
+              <li><span>→</span> Alice Johnson to distribute final RICE-ranked backlog by 28 March 2026 for executive sign-off.</li>
+              <li><span>→</span> Follow-up steering committee to be scheduled for 10 April 2026 to review contractor onboarding progress and sprint velocity.</li>
+              <li><span>→</span> Legal to conduct IP and contractor agreement review before first contractor start date.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 8. Closing Summary -->
+        <div class="report-section">
+          <div class="section-header">
+            <div class="section-num">8</div>
+            <h3>Closing Summary</h3>
+          </div>
+          <div class="section-content">
+            <p>The Q3 Product Roadmap Review concluded with clear alignment on strategic priorities and resource allocation strategies. The team successfully resolved key delivery bottlenecks through a combination of timeline adjustment and approved contractor augmentation budget. Four critical decisions were formalised and six action items distributed across five stakeholders, with the majority of high-priority items due within the next seven business days. The adoption of the RICE framework represents a meaningful step towards more objective, data-driven product prioritisation. The organisation is well-positioned to deliver on its Q3 objectives provided action items are executed in a timely and coordinated manner.</p>
+            <p style="margin-top:12px"><em>Meeting adjourned at 10:45 AM EST. All attendees confirmed receipt of action items.</em></p>
+          </div>
+        </div>
+
+        <div class="report-footer">
+          <p>This document constitutes the official Minutes of Meeting for the session referenced above. Any corrections or amendments must be submitted in writing to the meeting organiser within 48 hours of distribution. These minutes are subject to approval at the next scheduled meeting.</p>
+          <div class="generated-by">
+            <div class="logo-mark" style="width:20px;height:20px;font-size:9px;border-radius:5px">M</div>
+            Generated by MeetScribe AI · meetscribe.ai · <span id="doc-gen-time">22 March 2026</span>
+          </div>
+        </div>
+
+      </div><!-- end report-doc -->
+
+      <!-- Email Section -->
+      <div class="email-section" id="email-section">
+        <div class="email-header-row">
+          <h3>📧 Email Distribution</h3>
+          <div class="plan-lock" id="email-lock">🔒 Business Plan Feature</div>
+        </div>
+        <div id="email-form-content">
+          <div class="email-field">
+            <label>Recipients</label>
+            <input type="text" id="email-recipients" placeholder="alice@acme.com, bob@acme.com, carol@acme.com" disabled>
+          </div>
+          <div class="email-field">
+            <label>Email Subject (AI-generated)</label>
+            <input type="text" id="email-subject" value="Minutes of Meeting — Q3 Product Roadmap Review | 22 March 2026" disabled>
+          </div>
+          <div class="email-field">
+            <label>Email Body (AI-generated, formal corporate tone)</label>
+            <textarea id="email-body" disabled>Dear Team,
+
+Please find attached the official Minutes of Meeting for the Q3 Product Roadmap Review conducted on 22 March 2026.
+
+The meeting concluded with four strategic decisions and six action items assigned across five stakeholders. Please review your respective responsibilities and confirm receipt of assigned tasks at your earliest convenience.
+
+Key highlights:
+• RICE framework adopted as the official prioritisation methodology
+• Analytics dashboard timeline extended to 14 June 2026
+• $45,000 contractor budget approved to mitigate delivery risk
+
+The complete MoM is attached as a PDF for your reference. Should you have any amendments or corrections, please respond within 48 hours.
+
+Best regards,
+Alice Johnson
+VP Product, ACME Corporation</textarea>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+            <p style="font-size:13px;color:var(--ink-muted)">📎 MoM PDF will be automatically attached</p>
+            <div style="display:flex;gap:10px">
+              <button class="btn btn-ghost" onclick="unlockEmailFeature()">🔓 Unlock — Upgrade to Business</button>
+              <button class="btn btn-violet" disabled id="send-email-btn">Send Email →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ─── PROCESSING OVERLAY ─────────────────────────────── -->
+<div class="processing-overlay" id="processing-overlay">
+  <div class="processing-card">
+    <div class="processing-spinner"></div>
+    <div class="processing-title">Analysing Meeting…</div>
+    <div class="processing-sub" id="proc-sub">Sit tight — your MoM will be ready in moments.</div>
+    <div class="processing-steps">
+      <div class="proc-step" id="proc-1"><span class="step-icon">🎙️</span> Transcribing audio with Whisper AI</div>
+      <div class="proc-step" id="proc-2"><span class="step-icon">🧠</span> Identifying speakers and segments</div>
+      <div class="proc-step" id="proc-3"><span class="step-icon">✂️</span> Removing filler words and noise</div>
+      <div class="proc-step" id="proc-4"><span class="step-icon">📋</span> Structuring formal MoM sections</div>
+      <div class="proc-step" id="proc-5"><span class="step-icon">🎨</span> Formatting report document</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── TOAST ─────────────────────────────────────────────── -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ─── State ─────────────────────────────────────────────
+  let currentPlan = 'free'; // 'free' | 'pro' | 'business'
+  let isRecording = false;
+  let recordInterval = null;
+  let recordSeconds = 0;
+  let hasFile = false;
+
+  // ─── Navigation ─────────────────────────────────────────
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    window.scrollTo(0, 0);
+    // set datetime default
+    if (name === 'upload') {
+      const now = new Date();
+      const iso = now.toISOString().slice(0, 16);
+      document.getElementById('meeting-dt-input').value = iso;
+    }
+  }
+
+  function showSampleReport() {
+    showPage('report');
+  }
+
+  // ─── File Upload ─────────────────────────────────────────
+  function dragOver(e) { e.preventDefault(); document.getElementById('upload-area').classList.add('drag-over'); }
+  function dragLeave(e) { document.getElementById('upload-area').classList.remove('drag-over'); }
+  function dropFile(e) {
+    e.preventDefault(); dragLeave(e);
+    const f = e.dataTransfer.files[0];
+    if (f) setFile(f);
+  }
+  function fileSelected(e) { const f = e.target.files[0]; if (f) setFile(f); }
+  function setFile(f) {
+    hasFile = true;
+    document.getElementById('fp-name').textContent = f.name;
+    document.getElementById('fp-size').textContent = (f.size/1024/1024).toFixed(1) + ' MB · ' + f.name.split('.').pop().toUpperCase();
+    document.getElementById('file-preview').classList.add('show');
+    document.getElementById('upload-area').style.opacity = '0.5';
+    document.getElementById('upload-area').style.pointerEvents = 'none';
+  }
+  function removeFile() {
+    hasFile = false;
+    document.getElementById('file-preview').classList.remove('show');
+    document.getElementById('file-input').value = '';
+    document.getElementById('upload-area').style.opacity = '';
+    document.getElementById('upload-area').style.pointerEvents = '';
+  }
+
+  // ─── Recording ──────────────────────────────────────────
+  function toggleRecord() {
+    if (!isRecording) {
+      isRecording = true;
+      recordSeconds = 0;
+      document.getElementById('record-btn').classList.add('recording');
+      document.getElementById('record-btn').textContent = '⏹️';
+      document.getElementById('record-hint').textContent = 'Recording in progress…';
+      document.getElementById('waveform').style.display = 'flex';
+      recordInterval = setInterval(() => {
+        recordSeconds++;
+        const m = String(Math.floor(recordSeconds / 60)).padStart(2,'0');
+        const s = String(recordSeconds % 60).padStart(2,'0');
+        document.getElementById('record-timer').textContent = m + ':' + s;
+      }, 1000);
+    } else {
+      isRecording = false;
+      clearInterval(recordInterval);
+      document.getElementById('record-btn').classList.remove('recording');
+      document.getElementById('record-btn').textContent = '🎙️';
+      document.getElementById('record-hint').textContent = 'Recording saved — click Generate MoM';
+      document.getElementById('waveform').style.display = 'none';
+      hasFile = true;
+    }
+  }
+
+  // ─── Processing ─────────────────────────────────────────
+  function startProcessing() {
+    const title = document.getElementById('meeting-title-input').value.trim();
+    if (!title && !hasFile) { showToast('Please add a meeting title and upload or record audio.'); return; }
+    
+    const overlay = document.getElementById('processing-overlay');
+    overlay.classList.add('show');
+    
+    const steps = ['proc-1','proc-2','proc-3','proc-4','proc-5'];
+    let cur = 0;
+    
+    function nextStep() {
+      if (cur > 0) {
+        document.getElementById(steps[cur-1]).classList.remove('active');
+        document.getElementById(steps[cur-1]).classList.add('done');
+        document.getElementById(steps[cur-1]).querySelector('.step-icon').textContent = '✅';
+      }
+      if (cur < steps.length) {
+        document.getElementById(steps[cur]).classList.add('active');
+        cur++;
+        setTimeout(nextStep, 900 + Math.random() * 600);
+      } else {
+        setTimeout(() => {
+          overlay.classList.remove('show');
+          // update report with form data
+          const meetTitle = title || 'Untitled Meeting';
+          const dtVal = document.getElementById('meeting-dt-input').value;
+          const dtFormatted = dtVal ? new Date(dtVal).toLocaleString('en-GB', {day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}) : new Date().toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+          const objective = document.getElementById('meeting-objective-input').value || 'To discuss and align on key strategic and operational priorities relevant to the meeting agenda.';
+          const partsRaw = document.getElementById('meeting-participants-input').value;
+
+          document.getElementById('doc-meeting-title').textContent = meetTitle;
+          document.getElementById('report-toolbar-title').textContent = meetTitle;
+          document.getElementById('doc-date').textContent = dtFormatted;
+          document.getElementById('doc-objective').textContent = objective;
+          document.getElementById('email-subject').value = 'Minutes of Meeting — ' + meetTitle + ' | ' + dtFormatted.split(',')[0];
+          document.getElementById('doc-gen-time').textContent = new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+
+          if (partsRaw) {
+            const parts = partsRaw.split(',').map(p=>p.trim()).filter(Boolean);
+            const container = document.getElementById('doc-participants');
+            container.innerHTML = parts.map(p => {
+              const initials = p.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+              return `<div class="participant-chip"><div class="participant-avatar">${initials}</div> ${p}</div>`;
+            }).join('');
+          }
+
+          // increment usage
+          updateUsage();
+          showPage('report');
+          showToast('✅ Minutes of Meeting generated successfully!');
+        }, 500);
+      }
+    }
+    nextStep();
+  }
+
+  // ─── Plan Management ─────────────────────────────────────
+  function activatePlan(plan) {
+    currentPlan = plan;
+    const labels = { free:'🟢 Free Plan', pro:'🔵 Pro Plan', business:'🟣 Business Plan' };
+    const classes = { free:'plan-free', pro:'plan-pro', business:'plan-business' };
+    document.querySelectorAll('#current-plan-badge, #plan-badge-upload').forEach(el => {
+      el.textContent = labels[plan];
+      el.className = 'plan-badge ' + classes[plan];
+    });
+    const usageMax = plan === 'free' ? 10 : '∞';
+    document.querySelectorAll('#usage-text, #usage-text-2').forEach(el => el.textContent = '3 / ' + usageMax);
+    if (plan !== 'free') {
+      document.getElementById('usage-fill').style.width = plan === 'free' ? '30%' : '5%';
+    }
+    // enable PDF for pro+
+    if (plan !== 'free') {
+      document.getElementById('pdf-btn').style.opacity = '1';
+    }
+    // enable email for business
+    if (plan === 'business') {
+      document.getElementById('email-lock').style.display = 'none';
+      document.getElementById('email-recipients').disabled = false;
+      document.getElementById('email-subject').disabled = false;
+      document.getElementById('email-body').disabled = false;
+      document.getElementById('send-email-btn').disabled = false;
+    }
+    showToast('✅ Activated: ' + labels[plan]);
+    showPage('dashboard');
+  }
+
+  function unlockEmailFeature() {
+    showPage('pricing');
+  }
+
+  function updateUsage() {
+    const texts = document.querySelectorAll('#usage-text, #usage-text-2');
+    if (currentPlan === 'free') {
+      texts.forEach(el => el.textContent = '4 / 10');
+      document.getElementById('usage-fill').style.width = '40%';
+      document.getElementById('meeting-count-badge').textContent = '4';
+    }
+  }
+
+  // ─── Copy ───────────────────────────────────────────────
+  function copyReport() {
+    const doc = document.getElementById('report-doc');
+    const text = doc.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('📋 Report copied to clipboard!');
+    }).catch(() => showToast('Copy not supported in this context.'));
+  }
+
+  function downloadPDF() {
+    if (currentPlan === 'free') {
+      showToast('⬆ PDF export requires Pro or Business plan.');
+      setTimeout(() => showPage('pricing'), 1200);
+      return;
+    }
+    showToast('⬇ Preparing PDF download…');
+    setTimeout(() => {
+      window.print();
+    }, 300);
+  }
+
+  function scrollToEmail() {
+    document.getElementById('email-section').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ─── Toast ──────────────────────────────────────────────
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // ─── Filter meetings ────────────────────────────────────
+  function filterMeetings(q) {
+    const rows = document.querySelectorAll('.meeting-row');
+    rows.forEach(row => {
+      row.style.display = row.innerText.toLowerCase().includes(q.toLowerCase()) ? '' : 'none';
+    });
+  }
+
+  // ─── Print style ────────────────────────────────────────
+  const printStyle = document.createElement('style');
+  printStyle.textContent = `
+    @media print {
+      nav, .sidebar, .report-toolbar, .email-section { display:none!important; }
+      .app-layout { display:block!important; }
+      .main-content { padding:0!important; }
+      .report-doc { box-shadow:none!important; border:none!important; padding:24px!important; max-width:100%!important; }
+      body { background:white!important; }
+    }
+  `;
+  document.head.appendChild(printStyle);
+</script>
+</body>
+</html>
